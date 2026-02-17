@@ -1,5 +1,6 @@
 import { stdin, stdout } from "node:process";
 import { createInterface } from "node:readline";
+import { getCommands } from "./commands";
 
 export function cleanInput(input: string): string[] {
   return input
@@ -25,7 +26,21 @@ export function startRepl() {
     }
 
     const input = cleanInput(line);
-    console.log(`Your command was: ${input[0]}`);
+    const commandName = input[0];
+    const commands = getCommands();
+    const cmd = commands[commandName];
+    if (!cmd) {
+      console.log(
+        `Unknown command: "${commandName}". Type "help" for a list of commands.`,
+      );
+      rl.prompt();
+      return;
+    }
+    try {
+      cmd.callback(commands);
+    } catch (error) {
+      console.error(error);
+    }
     rl.prompt();
   });
 }
