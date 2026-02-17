@@ -13,7 +13,7 @@ export function startRepl(state: State) {
   const rl = state.readline;
   rl.prompt();
 
-  rl.on("line", (line) => {
+  rl.on("line", async (line) => {
     if (!line) {
       rl.prompt();
       return;
@@ -31,9 +31,9 @@ export function startRepl(state: State) {
       return;
     }
     try {
-      cmd.callback(state);
-    } catch (error) {
-      console.error(error);
+      await cmd.callback(state);
+    } catch (e) {
+      console.log((e as Error).message);
     }
     rl.prompt();
   });
