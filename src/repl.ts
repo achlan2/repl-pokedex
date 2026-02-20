@@ -20,7 +20,8 @@ export function startRepl(state: State) {
     }
 
     const input = cleanInput(line);
-    const commandName = input[0];
+    const [command, ...restInput] = input;
+    const commandName = command;
     const commands = getCommands();
     const cmd = commands[commandName];
     if (!cmd) {
@@ -31,7 +32,7 @@ export function startRepl(state: State) {
       return;
     }
     try {
-      await cmd.callback(state);
+      await cmd.callback(state, ...restInput);
     } catch (e) {
       console.log((e as Error).message);
     }
