@@ -2,6 +2,7 @@ import { stdin, stdout } from "process";
 import { createInterface, Interface } from "readline";
 import { getCommands } from "./commands.js";
 import { PokeApi } from "./pokeapi.js";
+import type { Pokemon } from "./types.js";
 
 export type CLICommand = {
   name: string;
@@ -15,6 +16,7 @@ export type State = {
   pokeAPI: PokeApi;
   nextLocationsURL?: string;
   prevLocationsURL?: string;
+  pokedex: Record<string, Pokemon>;
 };
 
 export function initState(): State {
@@ -30,5 +32,6 @@ export function initState(): State {
     pokeAPI: new PokeApi(),
     prevLocationsURL: "",
     nextLocationsURL: "",
+    pokedex: {},
   };
 }

@@ -1,4 +1,5 @@
 import { Cache } from "./pokecache.js";
+import type { ShallowLocations, Location, Pokemon } from "./types.js";
 
 export class PokeApi {
   private static readonly baseURL = "https://pokeapi.co/api/v2";
@@ -47,48 +48,25 @@ export class PokeApi {
       );
     }
   }
+
+  async fetchPokemon(pokemonName: string): Promise<Pokemon> {
+    try {
+      const url = `${PokeApi.baseURL}/pokemon/${pokemonName}`;
+      const cacheData = this.cache.get<Pokemon>(url);
+      if (cacheData) {
+        return cacheData;
+      }
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`${res.status} ${res.statusText}`);
+      }
+      const data: Pokemon = await res.json();
+      this.cache.add<Pokemon>(url, data);
+      return data;
+    } catch (e) {
+      throw new Error(
+        `Error fetching pokemon '${pokemonName}': ${(e as Error).message}`,
+      );
+    }
+  }
 }
-
-type Common = {
-  name: string;
-  url: string;
-};
-
-export type ShallowLocations = {
-  results: Array<Common>;
-  count: number;
-  next?: string;
-  previous?: string;
-};
-
-export type Location = {
-  encounter_method_rates: {
-    encounter_method: Common;
-    version_details: {
-      rate: number;
-      version: Common;
-    }[];
-  }[];
-  game_index: number;
-  id: number;
-  location: Common;
-  name: string;
-  names: {
-    language: Common;
-    name: string;
-  }[];
-  pokemon_encounters: {
-    pokemon: Common;
-    version_details: {
-      encounter_details: {
-        chance: number;
-        condition_values: any[];
-        max_level: number;
-        method: Common;
-        min_level: number;
-      }[];
-      max_chance: number;
-      version: Common;
-    }[];
-  }[];
-};
